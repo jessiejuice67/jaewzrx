@@ -1,0 +1,281 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Arctic X Portal</title>
+    <style>
+        /* Base Reset */
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+        }
+
+        body {
+            background: linear-gradient(135deg, #102230, #1c354a, #284b66);
+            min-height: 100vh;
+            color: #ffffff;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            overflow-x: hidden;
+        }
+
+        /* --- SCREEN 1: LOGIN STYLES --- */
+        #loginScreen {
+            display: flex;
+            width: 100%;
+            max-width: 1100px;
+            padding: 40px;
+            align-items: center;
+            justify-content: space-between;
+        }
+
+        .brand-section {
+            flex: 1;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            padding-right: 40px;
+        }
+
+        .arctic-logo {
+            font-size: 10rem;
+            color: #ffffff;
+            text-shadow: 0 0 20px rgba(255, 255, 255, 0.8), 0 0 40px rgba(0, 229, 255, 0.5);
+            user-select: none;
+        }
+
+        .form-section {
+            flex: 1;
+            max-width: 450px;
+            background: rgba(255, 255, 255, 0.04);
+            border: 1px solid rgba(255, 255, 255, 0.15);
+            border-radius: 32px;
+            padding: 48px;
+            box-shadow: 0 16px 40px rgba(0, 0, 0, 0.3);
+        }
+
+        .form-section h1 { font-size: 2.5rem; font-weight: 800; margin-bottom: 8px; }
+        .form-section h2 { font-size: 1.5rem; font-weight: 700; margin-top: 32px; margin-bottom: 20px; color: #e0f7fa; }
+
+        .btn-pill {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            width: 100%;
+            padding: 12px;
+            border-radius: 9999px;
+            font-size: 0.95rem;
+            font-weight: 700;
+            cursor: pointer;
+            transition: all 0.2s;
+            text-decoration: none;
+            margin-bottom: 16px;
+        }
+
+        .btn-white { background: #ffffff; color: #102230; border: none; }
+        .btn-white:hover { background: #e0f7fa; transform: translateY(-1px); }
+        
+        .btn-outline { background: transparent; color: #81d4fa; border: 1px solid rgba(129, 212, 250, 0.4); }
+        .btn-outline:hover { background: rgba(129, 212, 250, 0.1); color: #ffffff; }
+
+        .divider { display: flex; align-items: center; text-align: center; margin: 20px 0; color: #b0bec5; font-size: 0.85rem; }
+        .divider::before, .divider::after { content: ''; flex: 1; border-bottom: 1px solid rgba(255, 255, 255, 0.1); }
+        .divider:not(:empty)::before { margin-right: .75em; }
+        .divider:not(:empty)::after { margin-left: .75em; }
+
+        .input-wrapper { position: relative; margin-bottom: 20px; }
+        .input-wrapper input {
+            width: 100%;
+            padding: 16px 12px;
+            background: rgba(0, 0, 0, 0.2);
+            border: 1px solid rgba(255, 255, 255, 0.2);
+            border-radius: 8px;
+            color: #ffffff;
+            font-size: 1rem;
+            outline: none;
+        }
+        .input-wrapper input:focus { border-color: #00e5ff; box-shadow: 0 0 10px rgba(0, 229, 255, 0.3); }
+        .input-wrapper label { display: block; font-size: 0.85rem; color: #b0bec5; margin-bottom: 6px; }
+
+        .error-msg { color: #ff8a80; font-size: 0.9rem; margin-top: 10px; display: none; text-align: center; }
+
+        /* --- SCREEN 2: INDEX/FEED STYLES --- */
+        #feedScreen {
+            display: none; /* Hidden until login success */
+            width: 100%;
+            max-width: 1220px;
+            grid-template-columns: 275px 600px 350px;
+            min-height: 100vh;
+        }
+
+        .sidebar { padding: 20px; display: flex; flex-direction: column; justify-content: space-between; border-right: 1px solid rgba(255, 255, 255, 0.15); }
+        .nav-item { display: flex; align-items: center; padding: 14px 20px; font-size: 1.25rem; font-weight: 700; border-radius: 9999px; cursor: pointer; color: #e0f7fa; margin-bottom: 8px; }
+        .nav-item.active, .nav-item:hover { background: rgba(255, 255, 255, 0.15); color: #ffffff; }
+        
+        .timeline { border-right: 1px solid rgba(255, 255, 255, 0.15); background: rgba(255, 255, 255, 0.01); }
+        .feed-header { position: sticky; top: 0; background: #1c354a; border-bottom: 1px solid rgba(255, 255, 255, 0.15); padding: 16px; font-size: 1.25rem; font-weight: 700; }
+        
+        .compose-box { padding: 16px; display: flex; border-bottom: 1px solid rgba(255, 255, 255, 0.15); }
+        .compose-box textarea { width: 100%; background: transparent; border: none; outline: none; color: #ffffff; font-size: 1.25rem; resize: none; margin-left: 12px; }
+        
+        .post-card { padding: 16px; display: flex; border-bottom: 1px solid rgba(255, 255, 255, 0.1); }
+        .post-content { margin-left: 12px; flex-grow: 1; }
+        .post-meta { display: flex; gap: 8px; margin-bottom: 4px; font-size: 0.9rem; }
+        .author-name { font-weight: 700; }
+        .author-handle { color: #b0bec5; }
+        .post-text { font-size: 0.95rem; line-height: 1.5; color: #e0f7fa; }
+
+        .widgets-panel { padding: 20px; }
+        .widget-card { background: rgba(255, 255, 255, 0.04); border: 1px solid rgba(255, 255, 255, 0.1); border-radius: 16px; padding: 16px; }
+
+        /* Responsive Breakpoint */
+        @media (max-width: 1100px) {
+            #feedScreen { grid-template-columns: 80px 1fr; }
+            .widgets-panel, .nav-item span, .user-info { display: none; }
+        }
+        @media (max-width: 900px) {
+            #loginScreen { flex-direction: column; padding: 20px; }
+            .brand-section { padding-right: 0; margin-bottom: 20px; }
+            .arctic-logo { font-size: 6rem; }
+        }
+    </style>
+</head>
+<body>
+
+    <div id="loginScreen">
+        <div class="brand-section">
+            <div class="arctic-logo">固</div>
+        </div>
+
+        <div class="form-section">
+            <h1>Happening now</h1>
+            <h2>Join today.</h2>
+            
+            <button class="btn-pill btn-white">Sign up with Google</button>
+            <button class="btn-pill btn-white">Sign up with Apple</button>
+            
+            <div class="divider">or</div>
+            
+            <form id="loginForm" onsubmit="validateAuth(event)">
+                <div class="input-wrapper">
+                    <label for="username">Username</label>
+                    <input type="text" id="username" required autocomplete="off" placeholder="Enter username...">
+                </div>
+                
+                <div class="input-wrapper">
+                    <label for="password">Password</label>
+                    <input type="password" id="password" required placeholder="Enter password...">
+                </div>
+
+                <button type="submit" class="btn-pill btn-outline" style="margin-top: 12px;">Log In</button>
+                <div id="errorNotification" class="error-msg">Incorrect username or password.</div>
+            </form>
+        </div>
+    </div>
+
+    <div id="feedScreen">
+        <aside class="sidebar">
+            <div>
+                <div class="logo-container" style="font-size: 2rem; padding: 0 0 20px 10px;">固</div>
+                <div class="nav-item active"><span>🏠 Home</span></div>
+                <div class="nav-item"><span>🔍 Explore</span></div>
+                <div class="nav-item"><span>🔔 Notifications</span></div>
+                <div class="nav-item"><span>✉️ Messages</span></div>
+                <div class="nav-item"><span>👤 Profile</span></div>
+            </div>
+            <div style="display: flex; align-items: center; padding: 10px;">
+                <div class="avatar"></div>
+                <div class="user-info">
+                    <div class="name" id="displayProfileName">User</div>
+                    <div class="handle" id="displayProfileHandle">@handle</div>
+                </div>
+            </div>
+        </aside>
+
+        <main class="timeline">
+            <div class="feed-header">Home</div>
+            
+            <div class="compose-box">
+                <div class="avatar"></div>
+                <div style="flex-grow: 1;">
+                    <textarea placeholder="What is happening?!" rows="2"></textarea>
+                    <div style="display: flex; justify-content: space-between; align-items: center; margin-top: 10px;">
+                        <span style="color: #81d4fa; cursor: pointer;">🖼️ 📊 😀</span>
+                        <button class="btn-white" style="padding: 6px 16px; border-radius: 20px; font-size: 0.85rem; font-weight:700; cursor:pointer;">Post</button>
+                    </div>
+                </div>
+            </div>
+
+            <div class="post-card">
+                <div class="avatar" style="background: #00e5ff;"></div>
+                <div class="post-content">
+                    <div class="post-meta">
+                        <span class="author-name">Jessie Juice</span>
+                        <span class="author-handle">@jessiejuice67</span>
+                        <span>· 2h</span>
+                    </div>
+                    <p class="post-text">Grabbed an iced coffee today but it’s so cold out here it froze solid before I could even take a sip ❄️☕️ #ArcticLife</p>
+                </div>
+            </div>
+
+            <div class="post-card">
+                <div class="avatar" style="background: #ff8a80;"></div>
+                <div class="post-content">
+                    <div class="post-meta">
+                        <span class="author-name">Sewer Rat</span>
+                        <span class="author-handle">@sewerrat3000</span>
+                        <span>· 5h</span>
+                    </div>
+                    <p class="post-text">Just found out the base heating system is completely down for maintenance. Cozy blanket layer #4 has officially been initiated. Send hot chocolate immediately.</p>
+                </div>
+            </div>
+        </main>
+
+        <aside class="widgets-panel">
+            <div class="widget-card">
+                <h4 style="margin-bottom: 12px;">What's happening</h4>
+                <div style="margin-bottom: 12px;">
+                    <div style="font-size: 0.75rem; color: #b0bec5;">Trending in Antarctica</div>
+                    <div style="font-weight: 700; color: #e0f7fa;">#BlizzardWatch2026</div>
+                </div>
+                <div>
+                    <div style="font-size: 0.75rem; color: #b0bec5;">Weather · Trending</div>
+                    <div style="font-weight: 700; color: #e0f7fa;">-40 Degrees Celsius</div>
+                </div>
+            </div>
+        </aside>
+    </div>
+
+    <script>
+        function validateAuth(event) {
+            event.preventDefault();
+            
+            const user = document.getElementById('username').value.trim();
+            const pass = document.getElementById('password').value;
+            const errorElement = document.getElementById('errorNotification');
+            
+            // Authorized configurations
+            const allowedUsers = ['jessiejuice67', 'antarcticawillynilly', 'sewerrat3000'];
+            const masterPass = '67420';
+
+            if (allowedUsers.includes(user) && pass === masterPass) {
+                // Dynamically update the lower left profile badge to match logged in credentials
+                document.getElementById('displayProfileHandle').innerText = '@' + user;
+                document.getElementById('displayProfileName').innerText = user === 'antarcticawillynilly' ? 'Antarctica Walker' : user;
+
+                // Seamless transitions safely contained inside one layout ecosystem
+                document.getElementById('loginScreen').style.display = 'none';
+                document.getElementById('feedScreen').style.display = 'grid';
+                document.body.style.alignItems = 'stretch';
+            } else {
+                errorElement.style.display = 'block';
+            }
+        }
+    </script>
+
+</body>
+</html>
